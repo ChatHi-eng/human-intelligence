@@ -396,6 +396,76 @@ serve(async (req) => {
   }
 
   // -------------------------------------------------------------------------
+  // reports INSERT → owner alert (migration 0035)
+  // -------------------------------------------------------------------------
+  if (payload.table === 'reports') {
+    if (payload.type !== 'INSERT') return json({ ok: true, skipped: true });
+    const report = payload.record as unknown as {
+      id: string;
+      reporter_id: string;
+      reported_user_id: string | null;
+      review_id: string | null;
+      booking_id: string | null;
+      reason: string;
+      details: string | null;
+    };
+    const names = await namesOf(
+      [report.reporter_id, report.reported_user_id].filter((v): v is string => Boolean(v)),
+    );
+    const reporter = names.get(report.reporter_id) ?? 'Someone';
+    const about = report.reported_user_id ? (names.get(report.reported_user_id) ?? 'someone') : 'someone';
+    const reasons: Record<string, string> = {
+      harassment: 'Rude, abusive or harassing',
+      inappropriate: 'Inappropriate or offensive content',
+      scam: 'A scam, or asked to pay outside Palam',
+      safety: 'They felt unsafe',
+      other: 'Something else',
+    };
+    let reviewText: string | null = null;
+    if (report.review_id) {
+      const { data: review } = await admin
+        .from('reviews')
+        .select('rating, comment')
+        .eq('id', report.review_id)
+        .maybeSingle();
+      if (review) {
+        reviewText = `${review.rating} stars. ${review.comment ? escapeHtml(review.comment as string) : '(no words)'}`;
+      }
+    }
+    const reporterEmail = await emailOf(report.reporter_id);
+    await sendEmail(resendKey, {
+      from,
+      to: alertEmail,
+      subject: report.review_id
+        ? `Report: a review by ${about}`
+        : `Report: ${reporter} reported ${about}`,
+      html: emailHtml(
+        [
+          p(
+            report.review_id
+              ? `<strong>${reporter}</strong> reported a review written by <strong>${about}</strong>.`
+              : `<strong>${reporter}</strong> reported <strong>${about}</strong>.`,
+          ),
+          p(`<strong>Why:</strong> ${reasons[report.reason] ?? escapeHtml(report.reason)}`),
+          report.details ? p(`<strong>In their words:</strong><br>${escapeHtml(report.details)}`) : '',
+          reviewText ? p(`<strong>The review:</strong><br>${reviewText}`) : '',
+          report.booking_id ? p(`<strong>Booking:</strong> ${report.booking_id}`) : '',
+          reporterEmail ? p(`<strong>Reply to them at:</strong> ${escapeHtml(reporterEmail)}`) : '',
+          p(
+            'The App Store and Google Play expect a report of objectionable content to be acted on within 24 hours: remove the content or the person if it is warranted, and close the report.',
+          ),
+          p(
+            `To remove a review, delete its row in <strong>reviews</strong>${report.review_id ? ` (id ${report.review_id})` : ''}. To pause an expert, set <strong>paused</strong> to true on their row in expert_profiles. When you are done, set <strong>status</strong> to closed on report ${report.id}.`,
+          ),
+        ]
+          .filter(Boolean)
+          .join(''),
+      ),
+    });
+    return json({ ok: true });
+  }
+
+  // -------------------------------------------------------------------------
   // bookings INSERT / UPDATE
   // -------------------------------------------------------------------------
   if (payload.table !== 'bookings' && payload.table !== 'reschedule_proposals') {

@@ -37,6 +37,7 @@ import { cancelPrompt } from '@/lib/cancelCopy';
 import { isFreeCancellation, isWithinNoShowReportWindow } from '@/lib/policy';
 import { capture } from '@/services/analytics';
 import { DEFAULT_APP_CONFIG, fetchMyLateCancellationCount } from '@/services/api';
+import { ReportSheet } from '@/components/account/ReportSheet';
 import { joinCall, openCallRoom } from '@/services/video';
 import type { BookingStatus, PaymentStatus } from '@/types/booking';
 
@@ -103,6 +104,7 @@ export default function BookingDetailScreen() {
   const [confirmingNoShow, setConfirmingNoShow] = useState(false);
   // Nothing is cancelled on the first tap: a sheet says what will happen.
   const [cancelSheetOpen, setCancelSheetOpen] = useState(false);
+  const [reportOpen, setReportOpen] = useState(false);
   // Only an expert about to cancel a confirmed session late needs their count.
   const expertCancellingLate =
     Boolean(user?.id) &&
@@ -822,6 +824,25 @@ export default function BookingDetailScreen() {
             />
           </Card>
         ) : null}
+
+        {isCustomer || isExpert ? (
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => setReportOpen(true)}
+            style={styles.noShowLink}
+          >
+            <Text style={styles.noShowLinkText}>Report or block {otherPerson}</Text>
+          </Pressable>
+        ) : null}
+        <ReportSheet
+          visible={reportOpen}
+          onClose={() => setReportOpen(false)}
+          person={{
+            id: isExpert ? booking.customerId : booking.expertId,
+            name: otherPerson,
+          }}
+          bookingId={booking.id}
+        />
 
         {/* Opened straight from a link (back from Stripe, or from an email):
             there is no previous screen, so give a way to the bookings list. */}

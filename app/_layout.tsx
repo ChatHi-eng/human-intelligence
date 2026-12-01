@@ -96,6 +96,7 @@ export default function RootLayout() {
                   name="reschedule/[id]"
                   options={{ title: '', presentation: 'modal' }}
                 />
+                <Stack.Screen name="blocked" options={{ title: '' }} />
                 <Stack.Screen
                   name="delete-account"
                   options={{ title: '', presentation: 'modal' }}

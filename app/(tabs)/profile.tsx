@@ -165,6 +165,15 @@ export default function YouScreen() {
           </View>
           <View style={styles.supportDivider} />
           <Pressable
+            accessibilityRole="button"
+            onPress={() => router.push('/blocked')}
+            style={({ pressed }) => [styles.supportRow, pressed && styles.supportRowPressed]}
+          >
+            <Text style={styles.supportLabel}>Blocked people</Text>
+            <Text style={styles.supportHint}>›</Text>
+          </Pressable>
+          <View style={styles.supportDivider} />
+          <Pressable
             onPress={() => void WebBrowser.openBrowserAsync(TERMS_URL)}
             style={({ pressed }) => [styles.supportRow, pressed && styles.supportRowPressed]}
           >

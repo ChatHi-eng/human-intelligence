@@ -380,3 +380,83 @@ test('a signed-out person who taps the review link gets there after signing in',
   // It is used once: the next sign-in goes to the home screen as usual.
   expect(await page.evaluate(() => window.localStorage.getItem('palam.returnPath'))).toBeNull();
 });
+
+// ---- Reporting and blocking (migration 0035) --------------------------------
+// Kept in this file because it uses the same stubbed customer, expert and
+// booking.
+
+test('a customer reports an expert from their profile, and Palam is told why', async ({ page }) => {
+  test.setTimeout(120_000);
+  test.skip(!readEnv()?.EXPO_PUBLIC_SUPABASE_URL, 'No .env — app boots to the Setup screen');
+  await signIn(page);
+  await stubBackend(page, { startsInMinutes: 60 * 48 });
+  const sent: unknown[] = [];
+  await page.route('**/rest/v1/blocks*', (route) => json(route, []));
+  await page.route('**/rest/v1/reports*', (route) => {
+    sent.push(route.request().postDataJSON());
+    return route.fulfill({ status: 201, body: '' });
+  });
+
+  await page.goto(`/expert/${EXPERT}`);
+  await page.getByText('Report or block Ana', { exact: true }).click({ timeout: 90_000 });
+  await expect(page.getByText('Report Ana', { exact: true })).toBeVisible();
+  // Nothing can be sent until a reason is picked.
+  await page.getByText('I felt unsafe', { exact: true }).click();
+  await page.getByPlaceholder(/Anything that would help/).fill('They asked for my home address.');
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: path.resolve(__dirname, 'screenshots/report-sheet.png') });
+  await page.getByText('Send report', { exact: true }).click();
+  await expect(page.getByText('Report received', { exact: true })).toBeVisible();
+  expect(sent).toEqual([
+    {
+      reported_user_id: EXPERT,
+      review_id: null,
+      booking_id: null,
+      reason: 'safety',
+      details: 'They asked for my home address.',
+    },
+  ]);
+});
+
+test('either person on a booking can block the other', async ({ page }) => {
+  test.setTimeout(120_000);
+  test.skip(!readEnv()?.EXPO_PUBLIC_SUPABASE_URL, 'No .env — app boots to the Setup screen');
+  await signIn(page);
+  await stubBackend(page, { startsInMinutes: 60 * 48 });
+  const blocked: unknown[] = [];
+  await page.route('**/rest/v1/blocks*', (route) => {
+    if (route.request().method() === 'GET') return json(route, []);
+    blocked.push(route.request().postDataJSON());
+    return route.fulfill({ status: 201, body: '' });
+  });
+
+  await page.goto(`/booking/${BOOKING}`);
+  await page.getByText('Report or block Ana Morales', { exact: true }).click({ timeout: 90_000 });
+  await page.getByText('Block Ana Morales', { exact: true }).last().click();
+  await expect(page.getByText('Ana Morales is blocked')).toBeVisible();
+  expect(blocked).toEqual([{ blocked_id: EXPERT }]);
+});
+
+test('blocked people are listed under You, and can be unblocked', async ({ page }) => {
+  test.setTimeout(120_000);
+  test.skip(!readEnv()?.EXPO_PUBLIC_SUPABASE_URL, 'No .env — app boots to the Setup screen');
+  await signIn(page);
+  await stubBackend(page, { startsInMinutes: 60 * 48 });
+  const removed: string[] = [];
+  await page.route('**/rest/v1/blocks*', (route) => {
+    if (route.request().method() === 'GET') {
+      return json(route, [
+        { blocked_id: EXPERT, created_at: NOW_ISO, blocked: { display_name: 'Ana Morales' } },
+      ]);
+    }
+    removed.push(route.request().url());
+    return route.fulfill({ status: 204, body: '' });
+  });
+
+  await page.goto('/blocked');
+  await expect(page.getByText('Blocked people', { exact: true })).toBeVisible({ timeout: 90_000 });
+  await expect(page.getByText('Ana Morales', { exact: true })).toBeVisible();
+  await page.getByText('Unblock', { exact: true }).click();
+  await expect(page.getByText('Ana Morales is unblocked')).toBeVisible();
+  expect(removed.some((u) => u.includes(`blocked_id=eq.${EXPERT}`))).toBe(true);
+});

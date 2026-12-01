@@ -1257,3 +1257,66 @@ export const saveMyTimezone = async (userId: string, timezone: string): Promise<
     .upsert({ user_id: userId, timezone }, { onConflict: 'user_id' });
   if (error) throw error;
 };
+
+// ---------- Reporting and blocking ----------
+
+export type ReportReason = 'harassment' | 'inappropriate' | 'scam' | 'safety' | 'other';
+
+export type SendReportInput = {
+  // The person the report is about (for a review, whoever wrote it).
+  reportedUserId: string | null;
+  reviewId?: string | null;
+  bookingId?: string | null;
+  reason: ReportReason;
+  details?: string;
+};
+
+// Tells Palam about a person or a review. The owner is emailed at once
+// (migration 0035). The database fills in who sent it.
+export const sendReport = async (input: SendReportInput): Promise<void> => {
+  const { error } = await sb()
+    .from('reports')
+    .insert({
+      reported_user_id: input.reportedUserId,
+      review_id: input.reviewId ?? null,
+      booking_id: input.bookingId ?? null,
+      reason: input.reason,
+      details: input.details?.trim() ? input.details.trim().slice(0, 1000) : null,
+    });
+  if (error) throw error;
+};
+
+export type BlockedPerson = { userId: string; name: string; since: string };
+
+// Everyone the signed-in person has blocked. Row-level security returns only
+// their own blocks.
+export const fetchMyBlocks = async (): Promise<BlockedPerson[]> => {
+  const { data, error } = await sb()
+    .from('blocks')
+    .select('blocked_id, created_at, blocked:profiles!blocks_blocked_id_fkey(display_name)')
+    .order('created_at', { ascending: false });
+  if (error) throw error;
+  return (
+    (data ?? []) as unknown as {
+      blocked_id: string;
+      created_at: string;
+      blocked: { display_name: string | null } | null;
+    }[]
+  ).map((row) => ({
+    userId: row.blocked_id,
+    name: row.blocked?.display_name ?? 'Someone',
+    since: row.created_at,
+  }));
+};
+
+export const blockUser = async (userId: string): Promise<void> => {
+  const { error } = await sb()
+    .from('blocks')
+    .upsert({ blocked_id: userId }, { onConflict: 'blocker_id,blocked_id', ignoreDuplicates: true });
+  if (error) throw error;
+};
+
+export const unblockUser = async (userId: string): Promise<void> => {
+  const { error } = await sb().from('blocks').delete().eq('blocked_id', userId);
+  if (error) throw error;
+};

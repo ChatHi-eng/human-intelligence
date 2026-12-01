@@ -30,6 +30,7 @@ import { PHONE_SESSIONS_ENABLED } from '@/constants/featureFlags';
 import { industries } from '@/constants/industries';
 import { colors, radius, shadow, spacing, typography } from '@/constants/theme';
 import { useExperts, useMyExpertProfile } from '@/hooks/useExperts';
+import { useMyBlocks } from '@/hooks/useSafety';
 import { availableWithin, isBookable, sortExperts, type ExpertSort } from '@/lib/discover';
 import { filterExpertsByQuery } from '@/services/api';
 
@@ -87,7 +88,13 @@ export default function DiscoverScreen() {
   });
   // Only people a customer can actually book. An approved expert who has not
   // set hours or a price yet is left out until they have.
-  const fetched = useMemo(() => fetchedAll?.filter((e) => isBookable(e)), [fetchedAll]);
+  // And nobody this person has blocked.
+  const { data: blocks } = useMyBlocks();
+  const blocked = useMemo(() => new Set((blocks ?? []).map((b) => b.userId)), [blocks]);
+  const fetched = useMemo(
+    () => fetchedAll?.filter((e) => isBookable(e) && !blocked.has(e.id)),
+    [fetchedAll, blocked],
+  );
   const experts = useMemo(
     () =>
       fetched
@@ -99,7 +106,10 @@ export default function DiscoverScreen() {
   // Filter chips only for fields that actually have experts, so a long field
   // list never shows as a row of empty categories.
   const { data: everyApproved } = useExperts({});
-  const allExperts = useMemo(() => everyApproved?.filter((e) => isBookable(e)), [everyApproved]);
+  const allExperts = useMemo(
+    () => everyApproved?.filter((e) => isBookable(e) && !blocked.has(e.id)),
+    [everyApproved, blocked],
+  );
   const chipIndustries = industries.filter((i) =>
     (allExperts ?? []).some((e) => e.industryIds.includes(i.id)),
   );

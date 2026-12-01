@@ -1,5 +1,6 @@
 import { Image } from 'expo-image';
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { ReportSheet } from '@/components/account/ReportSheet';
 import { rememberReturnPath } from '@/lib/returnPath';
 import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -43,6 +44,11 @@ export default function ExpertProfileScreen() {
   const { mutate: openConversation, isPending: openingChat } = useOpenConversation();
   const [showVerified, setShowVerified] = useState(false);
   const [showCard, setShowCard] = useState(false);
+  // What is being reported: this expert, or one review (and who wrote it).
+  const [reporting, setReporting] = useState<{
+    person: { id: string; name: string } | null;
+    reviewId?: string;
+  } | null>(null);
 
   // Only count views of profiles that actually render (approved, or own preview).
   const viewableExpertId =
@@ -299,6 +305,20 @@ export default function ExpertProfileScreen() {
                       <RatingStars value={r.rating} size={14} />
                     </View>
                     {r.comment ? <Text style={styles.reviewComment}>{r.comment}</Text> : null}
+                    {user && user.id !== r.customerId ? (
+                      <Pressable
+                        accessibilityRole="button"
+                        onPress={() =>
+                          setReporting({
+                            person: { id: r.customerId, name: r.reviewerName ?? 'this person' },
+                            reviewId: r.id,
+                          })
+                        }
+                        style={styles.reportReview}
+                      >
+                        <Text style={styles.reportLink}>Report this review</Text>
+                      </Pressable>
+                    ) : null}
                   </View>
                 ))}
               </View>
@@ -336,8 +356,30 @@ export default function ExpertProfileScreen() {
             Cancelling is free until 24 hours before a session. If {firstName} cancels, you are
             refunded in full.
           </Text>
+          {user && !isSelf ? (
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => setReporting({ person: { id: expert.id, name: firstName } })}
+              style={styles.reportPerson}
+            >
+              <Text style={styles.reportLink}>Report or block {firstName}</Text>
+            </Pressable>
+          ) : null}
         </View>
       </ScrollView>
+      <ReportSheet
+        visible={Boolean(reporting)}
+        onClose={() => setReporting(null)}
+        person={reporting?.person ?? null}
+        reviewId={reporting?.reviewId}
+        onBlocked={() => {
+          // The person just blocked is this expert: leave their page.
+          if (reporting?.person?.id === expert.id) {
+            if (router.canGoBack()) router.back();
+            else router.replace('/(tabs)');
+          }
+        }}
+      />
 
       {/* Signed-out viewers (public share links on the web build) get an
           invite-only CTA instead of the booking bar. */}
@@ -467,6 +509,9 @@ const styles = StyleSheet.create({
     ...shadow.floating,
   },
   cover: { width: '100%', height: 260, backgroundColor: colors.surfaceAlt },
+  reportReview: { alignSelf: 'flex-start', paddingTop: spacing.sm },
+  reportPerson: { alignSelf: 'center', paddingVertical: spacing.md, marginTop: spacing.sm },
+  reportLink: { ...typography.caption, color: colors.textMuted, textDecorationLine: 'underline' },
   coverEdit: {
     position: 'absolute',
     right: spacing.md,
