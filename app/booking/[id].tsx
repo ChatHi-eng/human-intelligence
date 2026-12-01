@@ -540,6 +540,11 @@ export default function BookingDetailScreen() {
               title={paying ? 'Opening Stripe…' : 'Complete payment'}
               onPress={() =>
                 completePayment(booking.id, {
+                  // Back from paying in the phone app: check for the payment
+                  // for a while before saying it did not go through.
+                  onSuccess: (result) => {
+                    if (Platform.OS !== 'web' && result.type !== 'cancel') setConfirmWindowOpen(true);
+                  },
                   onError: (err) =>
                     Toast.show({
                       type: 'error',

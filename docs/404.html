@@ -29,7 +29,7 @@
         <div class="wrap">
           <h1>All done here</h1>
           <p class="lede">Head back to the Palam app to pick up where you left off.</p>
-          <a class="btn" href="palam://">Open Palam</a>
+          <a class="btn" id="open-app" href="palam://">Open Palam</a>
           <p class="muted">If the app doesn&rsquo;t open, just switch back to it.</p>
           <p class="muted">
             Looking for something on the site instead?
@@ -49,5 +49,19 @@
         <p>&copy; 2026 Palam &middot; info@palamapp.com</p>
       </div>
     </footer>
+    <script>
+      // The phone app sends people here when they finish with Stripe (paying
+      // for a session, or setting up payouts). Hand them straight back to the
+      // screen they left, and point the button at it too in case the phone
+      // wants a tap first.
+      (function () {
+        var page = location.pathname.replace(/^\/+/, '');
+        if (!/^(booking\/[0-9a-f-]{36}|studio\/session-settings)$/i.test(page)) return;
+        var target = 'palam://' + page + location.search;
+        var button = document.getElementById('open-app');
+        if (button) button.setAttribute('href', target);
+        window.location.replace(target);
+      })();
+    </script>
   </body>
 </html>

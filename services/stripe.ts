@@ -1,10 +1,10 @@
-// Stripe — hosted Checkout via Supabase Edge Functions.
+// Stripe: hosted Checkout through Supabase Edge Functions.
 //
-// The native @stripe/stripe-react-native PaymentSheet isn't installed yet
-// (requires a dev build). For now we route customers to Stripe Checkout (hosted
-// page) in an in-app web browser. When we move to a dev build, the native
-// PaymentSheet replaces openCheckout, and the Edge Function just changes from
-// creating a Checkout Session to creating a PaymentIntent.
+// On the web Stripe opens in the same tab and returns to the web app. In the
+// phone app it opens in the system's sign-in style browser. When the person
+// finishes, Stripe sends that browser to palamapp.com's hand-off page
+// (docs/404.html), which redirects to palam://..., and that closes the
+// browser and brings them back here.
 import * as WebBrowser from 'expo-web-browser';
 import { Platform } from 'react-native';
 import { capture } from './analytics';
@@ -34,15 +34,22 @@ const leaveForStripe = (url: string): Promise<BrowserResult> =>
     window.location.assign(url);
   });
 
+// Where the hand-off page sends the phone app. Anything starting with this
+// closes the browser.
+const APP_RETURN = 'palam://';
+
 const openStripe = async (url: string): Promise<BrowserResult> => {
   if (Platform.OS === 'web') return leaveForStripe(url);
-  const result = await WebBrowser.openAuthSessionAsync(url, undefined, {
+  const result = await WebBrowser.openAuthSessionAsync(url, APP_RETURN, {
     showInRecents: true,
   });
-  if (result.type === 'success') return { type: 'success' };
-  if (result.type === 'cancel') return { type: 'cancel' };
-  if (result.type === 'dismiss') return { type: 'dismiss' };
-  return { type: 'unknown' };
+  // Back through the hand-off page: the address says how it went.
+  if (result.type === 'success') {
+    return { type: /[?&]stripe=cancel/.test(result.url) ? 'cancel' : 'success' };
+  }
+  // The browser was closed by hand. That says nothing about whether they
+  // paid, so it is never reported as "cancelled": the booking screen checks.
+  return { type: 'dismiss' };
 };
 
 export type CheckoutSession = {

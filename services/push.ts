@@ -52,6 +52,30 @@ const writeOff = (off: boolean) => {
   }
 };
 
+// The same choice in the phone app, which has no localStorage: kept in the
+// phone's secure store, and in memory once read.
+let nativeOff: boolean | null = null;
+const loadNativeOff = async (): Promise<boolean> => {
+  if (nativeOff !== null) return nativeOff;
+  try {
+    const SecureStore = await import('expo-secure-store');
+    nativeOff = (await SecureStore.getItemAsync(OFF_KEY)) === '1';
+  } catch {
+    nativeOff = false;
+  }
+  return nativeOff;
+};
+const saveNativeOff = async (off: boolean): Promise<void> => {
+  nativeOff = off;
+  try {
+    const SecureStore = await import('expo-secure-store');
+    if (off) await SecureStore.setItemAsync(OFF_KEY, '1');
+    else await SecureStore.deleteItemAsync(OFF_KEY);
+  } catch {
+    /* remembered for this run of the app only */
+  }
+};
+
 // ---------------------------------------------------------------------------
 // Browser
 // ---------------------------------------------------------------------------
@@ -197,7 +221,7 @@ const nativeState = async (): Promise<PushState> => {
     ]);
     if (!Device.isDevice) return 'unsupported';
     const permission = await Notifications.getPermissionsAsync();
-    if (permission.status === 'granted') return readOff() ? 'off' : 'on';
+    if (permission.status === 'granted') return (await loadNativeOff()) ? 'off' : 'on';
     return permission.canAskAgain === false ? 'blocked' : 'off';
   } catch {
     return 'unsupported';
@@ -227,7 +251,7 @@ const nativeRegister = async (userId: string): Promise<PushRegistration> => {
       await Notifications.getExpoPushTokenAsync(projectId ? { projectId } : undefined)
     ).data;
     await savePushToken(userId, token, Platform.OS);
-    writeOff(false);
+    await saveNativeOff(false);
     return { registered: true };
   } catch {
     return { registered: false, reason: 'unavailable' };
@@ -247,13 +271,20 @@ export const registerForPush = (userId: string): Promise<PushRegistration> =>
 
 // Quietly keeps this device's registration current: after signing in, or when
 // the app loads. In a browser it never asks; it only re-registers a device
-// that already said yes. In the phone app it asks the first time, which is
-// allowed there after a booking.
+// that already said yes. The phone app is the same: the question is only
+// ever asked from the "Turn on notifications" button, never on its own.
 export const syncPush = async (userId: string): Promise<void> => {
-  if (readOff()) return;
   if (isWeb) {
+    if (readOff()) return;
     if (!webCapable() || Notification.permission !== 'granted') return;
     await webRegister(userId, false);
+    return;
+  }
+  if (await loadNativeOff()) return;
+  try {
+    const Notifications = await import('expo-notifications');
+    if ((await Notifications.getPermissionsAsync()).status !== 'granted') return;
+  } catch {
     return;
   }
   await nativeRegister(userId);
@@ -261,8 +292,13 @@ export const syncPush = async (userId: string): Promise<void> => {
 
 // Turn notifications off for this device and remember the choice.
 export const turnOffPush = async (): Promise<void> => {
-  writeOff(true);
-  if (isWeb) await webUnregister();
+  if (isWeb) {
+    writeOff(true);
+    await webUnregister();
+    return;
+  }
+  await saveNativeOff(true);
+  await forgetPushDevice();
 };
 
 // On sign-out. Call while still signed in, so the row can be removed and the

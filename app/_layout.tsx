@@ -21,6 +21,7 @@ import { needsRealName } from '@/lib/names';
 import { peekReturnPath, rememberReturnPath, takeReturnPath } from '@/lib/returnPath';
 import { saveMyTimezone } from '@/services/api';
 import { syncPush } from '@/services/push';
+import { setUpNotifications } from '@/services/pushNative';
 import { useAuthStore } from '@/store/authStore';
 
 export default function RootLayout() {
@@ -171,6 +172,22 @@ function AuthGate({ children }: { children: React.ReactNode }) {
     }
     void syncPush(userId).then(() => queryClient.invalidateQueries({ queryKey: ['push-state'] }));
   }, [isHydrated, userId, queryClient]);
+
+  // Phone app: show notifications while the app is open, and open the screen
+  // a tapped notification is about.
+  useEffect(() => {
+    if (!isHydrated || !userId) return;
+    let stop: (() => void) | undefined;
+    let cancelled = false;
+    void setUpNotifications((target) => router.push(target as Href)).then((cleanup) => {
+      if (cancelled) cleanup();
+      else stop = cleanup;
+    });
+    return () => {
+      cancelled = true;
+      stop?.();
+    };
+  }, [isHydrated, userId, router]);
 
   useEffect(() => {
     if (!isHydrated || configError) return;

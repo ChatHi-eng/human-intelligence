@@ -1,6 +1,6 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import Toast from 'react-native-toast-message';
 import { PhoneVerify } from '@/components/account/PhoneVerify';
 import { PaymentSheet } from '@/components/booking/PaymentSheet';
@@ -157,7 +157,16 @@ export default function BookScreen() {
           if (result.checkoutResult === 'cancel') {
             Toast.show({ type: 'error', text1: 'Payment not completed' });
           }
-          router.replace(`/booking/${result.bookingId}`);
+          // In the phone app the payment lands a few seconds after the
+          // browser closes, so the booking screen is told to keep checking.
+          // (On the web this line is only reached when nothing was paid.)
+          router.replace({
+            pathname: '/booking/[id]',
+            params:
+              Platform.OS !== 'web' && result.checkoutResult !== 'cancel'
+                ? { id: result.bookingId, stripe: 'success' }
+                : { id: result.bookingId },
+          });
         },
         onError: (err) =>
           Toast.show({
