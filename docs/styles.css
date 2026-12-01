@@ -690,3 +690,274 @@ a:focus {
 .home .card h2 {
   color: var(--ink);
 }
+
+/* ==========================================================================
+   Concept look (slop.ooo, November 2026): white paper, dark ink, one bright
+   green. Square corners, thin rules, hard-edged buttons. Space Grotesk for
+   headlines, Inter for everything else. This block overrides the rules above.
+   ========================================================================== */
+
+:root {
+  --green: #86ed82;
+  --green-deep: #1c6b2f;
+  --mint: #e4fae3;
+  --ink: #101f2c;
+  --ink-line: #40505b;
+  --muted: #53605f;
+  --rule: #dce1dd;
+  --bg: #ffffff;
+  --surface: #f3f6f3;
+}
+
+body {
+  font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+h1,
+h2,
+h3,
+.wordmark {
+  font-family: "Space Grotesk", "Inter", sans-serif;
+}
+
+.site-header {
+  padding: 0;
+}
+
+.site-header .wrap {
+  padding-top: 24px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.wordmark,
+.wordmark:hover,
+.wordmark:focus {
+  font-weight: 600;
+  font-size: 2rem;
+  line-height: 1;
+  letter-spacing: -0.06em;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.header-link {
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.header-link:hover,
+.header-link:focus {
+  text-decoration: underline;
+}
+
+.home .hero h1,
+.hero h1 {
+  font-size: clamp(3.3rem, 11.5vw, 6rem);
+  font-weight: 500;
+  line-height: 0.96;
+  letter-spacing: -0.065em;
+  margin: 0 0 26px;
+}
+
+.page h1 {
+  font-size: clamp(2.4rem, 8vw, 3.6rem);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.055em;
+}
+
+.page h2,
+.how h2,
+.home .card h2,
+.card h2 {
+  font-weight: 500;
+  letter-spacing: -0.04em;
+}
+
+.home .lede {
+  color: #46524f;
+  font-size: 1.05rem;
+}
+
+.btn,
+.home .btn {
+  background: var(--green);
+  color: var(--ink);
+  border: 1px solid var(--ink);
+  border-radius: 0;
+  box-shadow: 3px 3px 0 var(--ink);
+  font-weight: 600;
+  text-decoration: none;
+  padding: 15px 24px;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.btn:hover,
+.btn:focus,
+.home .btn:hover,
+.home .btn:focus {
+  background: var(--green);
+  color: var(--ink);
+  text-decoration: none;
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--ink);
+}
+
+.btn-quiet,
+.home .btn-quiet,
+.btn-quiet:hover,
+.btn-quiet:focus,
+.home .btn-quiet:hover,
+.home .btn-quiet:focus {
+  background: #fff;
+  color: var(--ink);
+  box-shadow: none;
+  transform: none;
+}
+
+.home .btn-quiet:hover,
+.home .btn-quiet:focus {
+  background: var(--surface);
+}
+
+.home .btn:focus-visible,
+.header-link:focus-visible,
+a:focus-visible {
+  outline: 3px solid #47a650;
+  outline-offset: 4px;
+}
+
+/* The product preview: a card with the hard edge. */
+.preview-card {
+  border: 1px solid var(--ink);
+  border-radius: 0;
+  box-shadow: 6px 6px 0 var(--ink);
+}
+
+.preview-photo,
+.preview-vetted {
+  border-radius: 0;
+}
+
+.preview-vetted {
+  border: 1px solid var(--ink);
+}
+
+.preview-vetted svg {
+  color: var(--green-deep);
+}
+
+.preview-intro {
+  color: var(--green-deep);
+}
+
+.preview-slip {
+  border: 1px solid var(--ink);
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.preview-book {
+  background: var(--green);
+  color: var(--ink);
+  border: 1px solid var(--ink);
+  border-radius: 0;
+}
+
+/* Three plain columns under an ink rule, no boxes. */
+.home .pillars-section {
+  padding: 0;
+}
+
+.home .pillars-section .wrap > .pillars {
+  border-top: 1px solid var(--ink);
+  padding-top: 26px;
+}
+
+.pillar,
+.home .pillar {
+  background: none;
+  border: 0;
+  border-radius: 0;
+}
+
+.pillar h3,
+.home .pillar h3 {
+  color: var(--ink);
+  font-size: 1.35rem;
+  font-weight: 500;
+  letter-spacing: -0.04em;
+}
+
+.steps li::before,
+.home .steps li::before {
+  border-radius: 0;
+  background: var(--green);
+  color: var(--ink);
+  border: 1px solid var(--ink);
+  font-family: "Space Grotesk", sans-serif;
+  font-weight: 500;
+}
+
+/* "Become an expert" is the dark board. */
+.card,
+.home .card {
+  background: var(--ink);
+  color: #ffffff;
+  border: 0;
+  border-radius: 0;
+}
+
+.card h2,
+.home .card h2 {
+  color: #ffffff;
+}
+
+.card p,
+.home .card > p,
+.card .steps li {
+  color: #e0e8e3;
+}
+
+.card .steps li strong,
+.home .card .steps li strong {
+  color: #ffffff;
+}
+
+.card .btn,
+.home .card .btn {
+  box-shadow: 3px 3px 0 #ffffff;
+}
+
+.card .btn:hover,
+.card .btn:focus {
+  box-shadow: 1px 1px 0 #ffffff;
+}
+
+.note {
+  border-radius: 0;
+  border: 1px solid var(--ink);
+  background: var(--mint);
+}
+
+.policy-table {
+  border-top: 1px solid var(--ink);
+}
+
+.policy-table th {
+  font-family: "Space Grotesk", sans-serif;
+  font-weight: 500;
+}
+
+.site-footer {
+  border-top: 1px solid var(--ink);
+}

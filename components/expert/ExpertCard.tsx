@@ -22,7 +22,7 @@ const PHOTO = 112;
 // signature mark, so it appears on photos and nowhere else.
 export const VettedTag = () => (
   <View style={styles.vetted} accessibilityLabel="Vetted by Palam">
-    <Icon name="check-circle" size={16} color={colors.accent} />
+    <Icon name="check-circle" size={16} color={colors.accentInk} />
   </View>
 );
 
@@ -89,7 +89,7 @@ const styles = StyleSheet.create({
     left: spacing.sm,
     width: 28,
     height: 28,
-    borderRadius: 14,
+    borderRadius: 0,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: colors.background,

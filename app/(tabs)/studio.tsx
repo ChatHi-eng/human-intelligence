@@ -507,7 +507,7 @@ const styles = StyleSheet.create({
   requestActions: { flexDirection: 'row', gap: spacing.sm },
   requestNote: {
     backgroundColor: colors.surfaceAlt,
-    borderRadius: 12,
+    borderRadius: 0,
     padding: spacing.md,
     marginBottom: spacing.md,
   },

@@ -309,7 +309,7 @@ const styles = StyleSheet.create({
   checkbox: {
     width: 22,
     height: 22,
-    borderRadius: 6,
+    borderRadius: 0,
     borderWidth: 1.5,
     borderColor: colors.border,
     alignItems: 'center',
@@ -317,7 +317,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.background,
   },
   checkboxChecked: { backgroundColor: colors.textPrimary, borderColor: colors.textPrimary },
-  checkmark: { color: '#FFFFFF', fontSize: 14, fontFamily: 'Manrope_600SemiBold' },
+  checkmark: { color: '#FFFFFF', fontSize: 14, fontFamily: 'Inter_600SemiBold' },
   checkboxLabel: { ...typography.body, color: colors.textPrimary },
   formActions: { flexDirection: 'row', gap: spacing.sm },
 });

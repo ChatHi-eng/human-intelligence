@@ -70,7 +70,7 @@ const styles = StyleSheet.create({
   name: { ...typography.bodyStrong, color: colors.textPrimary },
   nameUnread: { color: colors.textPrimary },
   preview: { ...typography.body, color: colors.textMuted, marginTop: 2 },
-  previewUnread: { color: colors.textPrimary, fontFamily: 'Manrope_600SemiBold' },
+  previewUnread: { color: colors.textPrimary, fontFamily: 'Inter_600SemiBold' },
   metaCol: { alignItems: 'flex-end', gap: spacing.xs },
   time: { ...typography.caption, color: colors.textMuted },
   unreadDot: {

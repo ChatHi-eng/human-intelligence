@@ -26,11 +26,11 @@ export default function TabsLayout() {
         // Each tab opens with its own big title, so the bar above it would
         // only say the same word twice.
         headerShown: false,
-        tabBarActiveTintColor: colors.accent,
+        tabBarActiveTintColor: colors.textPrimary,
         tabBarInactiveTintColor: colors.textMuted,
         // Tall enough for the icon and its label; the label was being cut off.
         tabBarStyle: {
-          borderTopColor: colors.border,
+          borderTopColor: colors.textPrimary,
           backgroundColor: colors.background,
           height: 60 + insets.bottom,
           paddingTop: 8,
@@ -65,7 +65,7 @@ export default function TabsLayout() {
           tabBarBadge: isExpert && pendingCount > 0 ? String(pendingCount) : undefined,
           tabBarBadgeStyle: {
             backgroundColor: colors.accent,
-            color: '#FFFFFF',
+            color: colors.onAccent,
             fontFamily: fonts.semiBold,
             fontSize: 11,
           },

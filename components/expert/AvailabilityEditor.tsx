@@ -283,7 +283,7 @@ const styles = StyleSheet.create({
   windowRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   to: { ...typography.caption, color: colors.textMuted },
   dayActions: { flexDirection: 'row', gap: spacing.lg, flexWrap: 'wrap' },
-  link: { ...typography.caption, color: colors.accentInk, fontFamily: 'Manrope_600SemiBold' },
+  link: { ...typography.caption, color: colors.accentInk, fontFamily: 'Inter_600SemiBold' },
   removeText: { ...typography.bodyStrong, color: colors.danger, paddingHorizontal: spacing.sm },
   summary: { ...typography.caption, color: colors.textSecondary },
   stepper: {

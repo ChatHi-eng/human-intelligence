@@ -365,7 +365,7 @@ test('a signed-out person who taps the review link gets there after signing in',
 
   // Signed out: asked to sign in first.
   await page.goto(`/booking/${BOOKING}?review=1`);
-  await expect(page.getByText('Talk to a human who knows.')).toBeVisible({ timeout: 90_000 });
+  await expect(page.getByText('Palam: 30-minute expert video calls')).toBeVisible({ timeout: 90_000 });
   await expect(page).toHaveURL(/\/welcome$/);
 
   // They sign in (here: a session appears, as it does after the emailed code).

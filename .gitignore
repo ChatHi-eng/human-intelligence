@@ -59,3 +59,7 @@ tests/e2e/screenshots/*.png
 tests/gallery/shots/
 tests/gallery/.results/
 tests/gallery/every-page.html
+
+# The concept review page and its pictures (November 2026)
+tests/gallery/concept-pages.html
+tests/gallery/shots-concept/

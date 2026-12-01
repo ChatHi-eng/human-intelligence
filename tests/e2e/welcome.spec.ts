@@ -7,7 +7,7 @@ import { expect, test } from '@playwright/test';
 test('signed-out visitors land on /welcome with create account and sign in', async ({ page }) => {
   test.setTimeout(120_000);
   await page.goto('/');
-  const create = page.getByText('Create account', { exact: true });
+  const create = page.getByText('Create account to book', { exact: true });
   await expect(create).toBeVisible({ timeout: 90_000 });
   test.skip(
     await page.getByText('Setup needed').isVisible(),
@@ -17,8 +17,8 @@ test('signed-out visitors land on /welcome with create account and sign in', asy
   await expect(page.getByText('Sign in', { exact: true })).toBeVisible();
   await expect(page.getByText('Start your application')).toHaveCount(0);
   // It speaks to both sides: the customer promise first, then the expert invitation.
-  await expect(page.getByText('Talk to a human who knows.')).toBeVisible();
-  await expect(page.getByText(/Book a 30-minute video call/)).toBeVisible();
+  await expect(page.getByText('Palam: 30-minute expert video calls')).toBeVisible();
+  await expect(page.getByText(/talk to someone who has lived it/)).toBeVisible();
   await expect(page.getByText(/apply as an expert and get paid for it/)).toBeVisible();
   await page.screenshot({ path: 'tests/e2e/screenshots/welcome.png' });
 
@@ -38,7 +38,7 @@ test('signed-out visitors land on /welcome with create account and sign in', asy
 test('old /onboarding and /signup links still work', async ({ page }) => {
   test.setTimeout(120_000);
   await page.goto('/onboarding');
-  await expect(page.getByText('Create account', { exact: true })).toBeVisible({ timeout: 90_000 });
+  await expect(page.getByText('Create account to book', { exact: true })).toBeVisible({ timeout: 90_000 });
   await expect(page).toHaveURL(/\/welcome$/);
 
   await page.goto('/signup');

@@ -1,5 +1,5 @@
 import { ActivityIndicator, Pressable, StyleSheet, Text, type ViewStyle } from 'react-native';
-import { colors, radius, spacing, typography } from '@/constants/theme';
+import { colors, hardShadow, hardShadowPressed, radius, spacing, typography } from '@/constants/theme';
 
 type Variant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'dangerQuiet';
 
@@ -13,9 +13,10 @@ export type ButtonProps = {
   style?: ViewStyle;
 };
 
-// One main action per screen is `primary` (Palam green). Everything beside it
-// is `secondary` (white with an outline) or `ghost` (an underlined text
-// action), so the green always means "this is the next step".
+// One main action per screen is `primary`: bright green, ink text, an ink
+// outline and a hard shadow that it sinks into when pressed. Everything
+// beside it is `secondary` (white with an outline) or `ghost` (an underlined
+// text action), so the green always means "this is the next step".
 export const Button = ({
   title,
   onPress,
@@ -34,7 +35,7 @@ export const Button = ({
         styles.base,
         variantStyles[variant].container,
         fullWidth && styles.fullWidth,
-        pressed && !visuallyDisabled && styles.pressed,
+        pressed && !visuallyDisabled && (variant === 'primary' ? styles.pressedPrimary : styles.pressed),
         visuallyDisabled && styles.disabled,
         style,
       ]}
@@ -54,14 +55,15 @@ export const Button = ({
 
 const styles = StyleSheet.create({
   base: {
-    height: 48,
+    height: 52,
     paddingHorizontal: spacing.lg + spacing.xs,
     borderRadius: radius.md,
     alignItems: 'center',
     justifyContent: 'center',
   },
   fullWidth: { alignSelf: 'stretch' },
-  pressed: { opacity: 0.85, transform: [{ scale: 0.98 }] },
+  pressed: { opacity: 0.8 },
+  pressedPrimary: { transform: [{ translateX: 2 }, { translateY: 2 }], ...hardShadowPressed },
   disabled: { opacity: 0.4 },
   text: { ...typography.bodyStrong, textAlign: 'center' },
   ghostText: { textDecorationLine: 'underline' },
@@ -72,8 +74,13 @@ const variantStyles: Record<
   { container: ViewStyle; text: { color: string } }
 > = {
   primary: {
-    container: { backgroundColor: colors.accent },
-    text: { color: '#FFFFFF' },
+    container: {
+      backgroundColor: colors.accent,
+      borderWidth: 1,
+      borderColor: colors.textPrimary,
+      ...hardShadow,
+    },
+    text: { color: colors.onAccent },
   },
   secondary: {
     container: {

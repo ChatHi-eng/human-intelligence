@@ -72,7 +72,7 @@ export const NotificationPrompt = ({ title, body }: NotificationPromptProps) => 
   return (
     <View style={styles.card} accessibilityLabel="Turn on notifications">
       <View style={styles.head}>
-        <Icon name="bell" size={18} color={colors.accent} />
+        <Icon name="bell" size={18} color={colors.accentInk} />
         <Text style={styles.title}>{title}</Text>
       </View>
       <Text style={styles.body}>{state === 'needs-install' ? IPHONE_INSTALL_STEPS : body}</Text>

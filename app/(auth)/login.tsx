@@ -212,7 +212,7 @@ const styles = StyleSheet.create({
   codeIcon: {
     width: 56,
     height: 56,
-    borderRadius: 28,
+    borderRadius: 0,
     backgroundColor: colors.surface,
     alignItems: 'center',
     justifyContent: 'center',
@@ -235,7 +235,7 @@ const styles = StyleSheet.create({
   codeInput: {
     textAlign: 'center',
     fontSize: 24,
-    fontFamily: 'Manrope_600SemiBold',
+    fontFamily: 'Inter_600SemiBold',
     letterSpacing: 4,
   },
 });

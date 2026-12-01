@@ -202,7 +202,7 @@ export default function ExpertProfileScreen() {
                 onPress={() => setShowVerified((v) => !v)}
                 accessibilityLabel="What vetted means"
               >
-                <Icon name="check-circle" size={20} color={colors.accent} />
+                <Icon name="check-circle" size={20} color={colors.accentInk} />
                 <Text style={[styles.statLabel, styles.statLink]}>Vetted by Palam</Text>
               </Pressable>
             ) : null}
@@ -441,7 +441,7 @@ const styles = StyleSheet.create({
     zIndex: 2,
     width: 40,
     height: 40,
-    borderRadius: 20,
+    borderRadius: 0,
     backgroundColor: colors.background,
     alignItems: 'center',
     justifyContent: 'center',
@@ -453,7 +453,7 @@ const styles = StyleSheet.create({
     right: spacing.md,
     bottom: spacing.md,
     backgroundColor: colors.background,
-    borderRadius: radius.pill,
+    borderRadius: 0,
     paddingVertical: spacing.xs,
     paddingHorizontal: spacing.md,
   },

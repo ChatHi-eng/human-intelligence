@@ -608,6 +608,16 @@ test.describe('main pass', () => {
 
     await open(page, `/expert/${expertId(1)}`, 'Ana Morales');
     await shot(page, { group, title: 'Expert profile, shared link', route: '/expert/[id]', note: 'What someone sees when an expert shares their profile link, without signing in.' }, 'public-expert-profile');
+
+    // The welcome page again at desktop width, where the headline and the
+    // question board sit side by side.
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await open(page, '/', 'Create account');
+    counter += 1;
+    const wideWelcome = `${String(counter).padStart(3, '0')}-welcome-desktop.png`;
+    await page.screenshot({ path: path.join(SHOTS, wideWelcome), fullPage: true });
+    entries.push({ file: wideWelcome, group, title: 'Welcome on a computer', route: '/welcome', note: 'The layout the concept was drawn at.' });
+    await page.setViewportSize({ width: WIDTH, height: HEIGHT });
   });
 
   test('2 new account', async ({ page }) => {

@@ -863,7 +863,7 @@ const styles = StyleSheet.create({
   noteBox: {
     marginTop: spacing.md,
     padding: spacing.md,
-    borderRadius: 12,
+    borderRadius: 0,
     backgroundColor: colors.surfaceAlt,
   },
   noteText: { ...typography.body, color: colors.textPrimary, marginTop: 2 },
@@ -871,7 +871,7 @@ const styles = StyleSheet.create({
   cardBody: { ...typography.body, color: colors.textSecondary, marginBottom: spacing.md },
   policyWarning: { ...typography.bodyStrong, color: colors.danger, marginBottom: spacing.md },
   movedFrom: { ...typography.caption, color: colors.textMuted, marginTop: 2 },
-  proposalCard: { marginTop: spacing.lg, borderColor: colors.accent },
+  proposalCard: { marginTop: spacing.lg, borderColor: colors.textPrimary },
   proposalOptions: { gap: spacing.sm },
   proposalTime: { ...typography.bodyStrong, color: colors.textPrimary, marginBottom: spacing.xs },
   noShowLink: { marginTop: spacing.lg, alignItems: 'center', paddingVertical: spacing.sm },

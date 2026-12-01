@@ -1,28 +1,35 @@
-// Palam theme. The look is a people marketplace: white and light, photos of
-// experts carry the color, and Palam green appears only on the main action
-// and the "vetted" mark. Every screen and component pulls from here; no
-// magic numbers in component files.
+// Palam theme, after the slop.ooo concept (November 2026): white paper, dark
+// ink, one bright green. Square corners, thin rules, and a hard-edged main
+// button. Headlines are Space Grotesk, set large and tight; everything else
+// is Inter. Every screen and component pulls from here; no magic numbers in
+// component files.
 
 export const colors = {
   background: '#FFFFFF',
-  // Neutral greys with no green cast: the green is saved for the accent.
-  surface: '#F7F7F6',
-  surfaceAlt: '#EFEFED',
-  border: '#E4E5E3',
-  textPrimary: '#1C1F1D',
-  textSecondary: '#5F6662',
-  textMuted: '#6B726E',
-  accent: '#0F6E56',
-  // Darker green for small green text, which needs more contrast than a fill.
-  accentInk: '#0B5642',
-  accentSoft: '#E1F5EE',
-  success: '#0B5642',
-  successSoft: '#E1F5EE',
+  surface: '#F3F6F3',
+  surfaceAlt: '#E8EDE9',
+  border: '#DCE1DD',
+  // "Ink": text, outlines, and the dark panels.
+  textPrimary: '#101F2C',
+  textSecondary: '#46524F',
+  textMuted: '#53605F',
+  // The green is a FILL. Text on it is ink (onAccent), never white, and it
+  // is never used as a text colour on white: it is far too light to read.
+  accent: '#86ED82',
+  onAccent: '#101F2C',
+  // Green for small text and icons on white.
+  accentInk: '#1C6B2F',
+  accentSoft: '#E4FAE3',
+  // Rules drawn on an ink panel.
+  inkLine: '#40505B',
+  onInkMuted: '#E0E8E3',
+  success: '#1C6B2F',
+  successSoft: '#E4FAE3',
   warning: '#8A5A0B',
   warningSoft: '#FBF1DC',
   danger: '#C0392B',
   dangerSoft: '#FBEAE7',
-  overlay: 'rgba(28,31,29,0.5)',
+  overlay: 'rgba(16,31,44,0.55)',
   shadow: 'rgba(0,0,0,0.06)',
 } as const;
 
@@ -47,53 +54,63 @@ export const spacing = {
   xxxl: 48,
 } as const;
 
+// Square. Only a true circle (an avatar) is round.
 export const radius = {
-  sm: 8,
-  md: 12,
-  lg: 16,
-  xl: 24,
+  sm: 0,
+  md: 0,
+  lg: 0,
+  xl: 0,
   pill: 999,
 } as const;
 
-// Manrope is loaded in app/_layout.tsx via @expo-google-fonts/manrope.
-// Font families encode weight (static font files), so tokens set the family
-// rather than fontWeight — combining both breaks weight selection on Android.
+// Loaded in app/_layout.tsx. Font families encode weight (static font
+// files), so tokens set the family rather than fontWeight: combining both
+// breaks weight selection on Android.
 export const fonts = {
-  regular: 'Manrope_400Regular',
-  medium: 'Manrope_500Medium',
-  semiBold: 'Manrope_600SemiBold',
-  bold: 'Manrope_700Bold',
+  regular: 'Inter_400Regular',
+  medium: 'Inter_500Medium',
+  semiBold: 'Inter_600SemiBold',
+  bold: 'Inter_700Bold',
+  display: 'SpaceGrotesk_500Medium',
+  displayBold: 'SpaceGrotesk_600SemiBold',
 } as const;
 
-// Size does the work of hierarchy; nothing is heavier than semi-bold except
-// the wordmark.
+// Headlines carry the character: large, tight, medium weight. Body text is
+// plain and even.
 export const typography = {
-  display: { fontFamily: fonts.semiBold, fontSize: 30, lineHeight: 36, letterSpacing: -0.6 },
-  title: { fontFamily: fonts.semiBold, fontSize: 24, lineHeight: 30, letterSpacing: -0.4 },
-  heading: { fontFamily: fonts.semiBold, fontSize: 18, lineHeight: 24 },
-  body: { fontFamily: fonts.regular, fontSize: 15, lineHeight: 22 },
-  bodyStrong: { fontFamily: fonts.semiBold, fontSize: 15, lineHeight: 22 },
-  caption: { fontFamily: fonts.regular, fontSize: 13, lineHeight: 18 },
+  display: { fontFamily: fonts.display, fontSize: 34, lineHeight: 36, letterSpacing: -1.6 },
+  title: { fontFamily: fonts.display, fontSize: 27, lineHeight: 30, letterSpacing: -1.1 },
+  heading: { fontFamily: fonts.displayBold, fontSize: 19, lineHeight: 24, letterSpacing: -0.4 },
+  body: { fontFamily: fonts.regular, fontSize: 15, lineHeight: 23 },
+  bodyStrong: { fontFamily: fonts.semiBold, fontSize: 15, lineHeight: 23 },
+  caption: { fontFamily: fonts.regular, fontSize: 13, lineHeight: 19 },
   label: { fontFamily: fonts.medium, fontSize: 13, lineHeight: 18 },
 } as const;
 
 export const shadow = {
-  // Cards sit on a hairline, not a shadow. This is only a hint of lift.
+  // Cards sit on a hairline, not a shadow.
   card: {
     shadowColor: colors.shadow,
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 1,
-    shadowRadius: 2,
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 0,
+    shadowRadius: 0,
     elevation: 0,
   },
+  // Things that sit above the page get the hard offset, like the main button.
   floating: {
-    shadowColor: 'rgba(0,0,0,0.12)',
-    shadowOffset: { width: 0, height: 6 },
+    borderWidth: 1,
+    borderColor: colors.textPrimary,
+    shadowColor: colors.textPrimary,
+    shadowOffset: { width: 3, height: 3 },
     shadowOpacity: 1,
-    shadowRadius: 16,
+    shadowRadius: 0,
     elevation: 6,
   },
 } as const;
+
+// The main button's hard edge: a solid ink shadow, down and to the right.
+export const hardShadow = { boxShadow: '3px 3px 0px #101F2C' } as const;
+export const hardShadowPressed = { boxShadow: '1px 1px 0px #101F2C' } as const;
 
 export const theme = { colors, spacing, radius, typography, fonts, shadow } as const;
 export type Theme = typeof theme;

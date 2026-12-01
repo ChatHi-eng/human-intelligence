@@ -25,7 +25,7 @@ const styles = StyleSheet.create({
   iconWrap: {
     width: 56,
     height: 56,
-    borderRadius: 28,
+    borderRadius: 0,
     backgroundColor: colors.surface,
     alignItems: 'center',
     justifyContent: 'center',

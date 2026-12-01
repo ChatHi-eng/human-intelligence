@@ -29,7 +29,7 @@ export const PhoneVerify = ({ verifiedPhone, reason, onVerified }: PhoneVerifyPr
     return (
       <View style={styles.card}>
         <View style={styles.doneRow}>
-          <Icon name="check-circle" size={18} color={colors.accent} />
+          <Icon name="check-circle" size={18} color={colors.accentInk} />
           <View style={{ flex: 1 }}>
             <Text style={styles.title}>Mobile number verified</Text>
             <Text style={styles.body}>{maskPhone(verifiedPhone)}</Text>

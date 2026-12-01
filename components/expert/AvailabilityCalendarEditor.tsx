@@ -53,12 +53,12 @@ export const AvailabilityCalendarEditor = ({ dates, weekly = [] }: AvailabilityC
       const blockedAlready = m[d.date]?.dotColor === colors.danger;
       m[d.date] = {
         marked: true,
-        dotColor: d.blocked || blockedAlready ? colors.danger : colors.accent,
+        dotColor: d.blocked || blockedAlready ? colors.danger : colors.accentInk,
       };
     });
     m[selectedDate] = {
       marked: m[selectedDate]?.marked ?? false,
-      dotColor: m[selectedDate]?.dotColor ?? colors.accent,
+      dotColor: m[selectedDate]?.dotColor ?? colors.accentInk,
       selected: true,
       selectedColor: colors.textPrimary,
     };
@@ -107,7 +107,7 @@ export const AvailabilityCalendarEditor = ({ dates, weekly = [] }: AvailabilityC
         onDayPress={(d: DateData) => setSelectedDate(d.dateString)}
         minDate={todayKey()}
         theme={{
-          todayTextColor: colors.accent,
+          todayTextColor: colors.accentInk,
           selectedDayBackgroundColor: colors.textPrimary,
           selectedDayTextColor: '#fff',
           arrowColor: colors.textPrimary,

@@ -27,7 +27,7 @@ export default function ExpertCalendarScreen() {
   const marked = useMemo(() => {
     const m: Record<string, { marked: boolean; dotColor: string }> = {};
     bookings.forEach((b) => {
-      m[isoDateKey(b.slot.startIso)] = { marked: true, dotColor: colors.accent };
+      m[isoDateKey(b.slot.startIso)] = { marked: true, dotColor: colors.accentInk };
     });
     return m;
   }, [bookings]);
@@ -50,7 +50,7 @@ export default function ExpertCalendarScreen() {
           markedDates={{ ...marked, [selected]: { ...marked[selected], selected: true } }}
           onDayPress={(d: DateData) => setSelected(d.dateString)}
           theme={{
-            todayTextColor: colors.accent,
+            todayTextColor: colors.accentInk,
             selectedDayBackgroundColor: colors.textPrimary,
             selectedDayTextColor: '#fff',
             arrowColor: colors.textPrimary,
