@@ -444,6 +444,44 @@ update public.bookings set payout_state = 'held' where id = '<booking id>';
 
 Stripe does not provide escrow; this is delayed payout, which Stripe allows for up to two years in the US. Money that was already in an expert's Stripe balance before their account was switched (from payments taken earlier) is not released by Palam: pay it out from the Stripe dashboard. Payouts are per booking, not batched; if Stripe charges Palam per payout on the live plan, batching per expert per day is the change to make.
 
+## Reporting and blocking
+
+Anyone signed in can **report** a person or a review, and **block** a person. Migration `0035_reports_and_blocks.sql`; the sheet is `components/account/ReportSheet.tsx`.
+
+- **Where:** "Report or block" at the foot of an expert's profile and of a booking, and "Report this review" under each review.
+- **A report** goes into `reports` and emails the owner (`APPLICATION_ALERT_EMAIL`) at once with who, why, their words, and the review or booking it concerns. The person reported is never told who sent it. The App Store and Google Play expect reports of objectionable content to be acted on within 24 hours.
+- **A block** goes into `blocks`. The blocker stops seeing that expert on Discover, and the database refuses a booking between the two in either direction ("This expert is not available to book."). The blocked person is not told. Blocked people are listed under You, Blocked people, with Unblock.
+- **For the owner, in the SQL editor:**
+
+```sql
+-- Open reports, newest first
+select r.created_at, r.reason, r.details, reporter.display_name as from_whom,
+       reported.display_name as about, r.review_id, r.booking_id, r.id
+from public.reports r
+left join public.profiles reporter on reporter.id = r.reporter_id
+left join public.profiles reported on reported.id = r.reported_user_id
+where r.status = 'open' order by r.created_at desc;
+
+-- Close one once dealt with; remove a review
+update public.reports set status = 'closed' where id = '<report id>';
+delete from public.reviews where id = '<review id>';
+```
+
+## The phone app: coming back from Stripe, and notifications
+
+- **Paying, and setting up payouts.** In the phone app Stripe opens in the system's sign-in style browser. When the person finishes, Stripe sends that browser to `https://palamapp.com/booking/<id>?stripe=success` (the `APP_DEEP_LINK_RETURN_BASE` secret), which is the hand-off page `docs/404.html`. That page redirects to `palam://booking/<id>?stripe=success`, which closes the browser and returns to the app (`services/stripe.ts`). The booking screen then checks for the payment for half a minute before saying it did not go through. Closing the browser by hand is never reported as "payment not completed".
+- **Notifications.** `services/pushNative.ts` shows a notification that arrives while the app is open, sets up the Android channel, and opens the screen a tapped notification is about. The permission question is only asked from the "Turn on notifications" button. Turning notifications off removes this phone's registration and is remembered on the phone.
+- **Still to do for the stores:** links in emails opening the app instead of the website (needs the Apple team ID and the Android signing fingerprint, which exist once the developer accounts do), and push credentials for each store.
+
+## Other things worth knowing (December 2026)
+
+- **Visitors can browse.** `/experts` lists bookable experts without an account, linked from the welcome screen.
+- **Discover lists only people who can be booked** (`isBookable` in `lib/discover.ts`): an approved expert with no hours or no price is left out until they have both. Their own link still works.
+- **Signing in returns you** to the expert or booking you were headed for (`lib/returnPath.ts`).
+- **Earnings** count sessions that have taken place and were paid for (`lib/earnings.ts`), and show what is waiting to be paid out and what has been.
+- **A rejected applicant** gets an email (`notify-application`) and sees the contact address in Studio.
+- **Deleting an account** is refused while a payout is waiting or a paid session ended in the last 48 hours, and removes the person's uploaded photo, cover and resume.
+
 ## Sign-in with Google or Apple
 
 The sign-in screen shows "Continue with Google" / "Continue with Apple" above the email field for whichever providers are enabled in Supabase (Authentication → Sign In / Providers). The app reads the project's public auth settings, so enabling a provider needs no new build. Web only for now; the phone app will need a native sign-in sheet. The redirect address `https://app.palamapp.com/auth-callback` must be in Supabase's allowed redirect URLs.

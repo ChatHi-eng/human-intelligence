@@ -111,6 +111,9 @@ export default function WelcomeScreen() {
                 <Text style={styles.signinLink}>Sign in</Text>
               </Pressable>
             </View>
+            <Pressable accessibilityRole="link" onPress={() => router.push('/experts')}>
+              <Text style={styles.browseLink}>See who you could talk to first</Text>
+            </Pressable>
           </View>
 
           <View style={wide && styles.column}>
@@ -271,6 +274,13 @@ const styles = StyleSheet.create({
   },
   signinRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 },
   signin: { fontFamily: fonts.regular, fontSize: 14, color: colors.textMuted },
+  browseLink: {
+    fontFamily: fonts.medium,
+    fontSize: 14,
+    color: colors.textPrimary,
+    textDecorationLine: 'underline',
+    paddingVertical: 10,
+  },
   signinLink: { fontFamily: fonts.semiBold, fontSize: 14, color: colors.textPrimary, paddingVertical: 6 },
 
   boardTitle: {

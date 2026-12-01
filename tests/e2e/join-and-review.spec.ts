@@ -460,3 +460,20 @@ test('blocked people are listed under You, and can be unblocked', async ({ page 
   await expect(page.getByText('Ana Morales is unblocked')).toBeVisible();
   expect(removed.some((u) => u.includes(`blocked_id=eq.${EXPERT}`))).toBe(true);
 });
+
+test('a visitor can look at the experts list without an account', async ({ page }) => {
+  test.setTimeout(120_000);
+  test.skip(!readEnv()?.EXPO_PUBLIC_SUPABASE_URL, 'No .env — app boots to the Setup screen');
+  await stubBackend(page, { startsInMinutes: 60 });
+
+  // From the front door.
+  await page.goto('/welcome');
+  await page.getByText('See who you could talk to first', { exact: true }).click({ timeout: 90_000 });
+  await expect(page).toHaveURL(/\/experts$/);
+  await expect(page.getByText('Who you could talk to', { exact: true })).toBeVisible();
+  // The sample expert has set no hours, so nobody can be booked yet: the page
+  // says so plainly instead of sending the visitor back to sign in.
+  await expect(page.getByText('Experts are joining now')).toBeVisible();
+  // (The welcome screen behind it has a button with the same words.)
+  await expect(page.getByText('Create account to book', { exact: true }).last()).toBeVisible();
+});

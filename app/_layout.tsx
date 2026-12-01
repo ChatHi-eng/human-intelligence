@@ -97,6 +97,7 @@ export default function RootLayout() {
                   options={{ title: '', presentation: 'modal' }}
                 />
                 <Stack.Screen name="blocked" options={{ title: '' }} />
+                <Stack.Screen name="experts" options={{ title: '' }} />
                 <Stack.Screen
                   name="delete-account"
                   options={{ title: '', presentation: 'modal' }}
@@ -200,8 +201,10 @@ function AuthGate({ children }: { children: React.ReactNode }) {
     // A personal join link (/join?b=..&k=..) is its own pass into one call,
     // so it works signed out and is never interrupted.
     const onJoinLink = segments[0] === 'join';
+    // The list of experts is open to visitors, like each expert's own page.
+    const onBrowse = segments[0] === 'experts';
     if (onJoinLink) return;
-    if (!user && !inAuthGroup && !onAuthCallback && !onPublicExpert) {
+    if (!user && !inAuthGroup && !onAuthCallback && !onPublicExpert && !onBrowse) {
       // Keep where they were headed (a booking from an email, say), so that
       // signing in takes them there and not to the home screen.
       rememberReturnPath(review === '1' ? `${pathname}?review=1` : pathname);
