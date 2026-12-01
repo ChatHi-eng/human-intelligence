@@ -1,5 +1,6 @@
 import { Image } from 'expo-image';
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { rememberReturnPath } from '@/lib/returnPath';
 import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Toast from 'react-native-toast-message';
@@ -37,7 +38,7 @@ export default function ExpertProfileScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const { user } = useAuth();
-  const { data: expert, isLoading } = useExpert(id);
+  const { data: expert, isLoading, isError, refetch } = useExpert(id);
   const { data: reviews } = useReviewsForExpert(id);
   const { mutate: openConversation, isPending: openingChat } = useOpenConversation();
   const [showVerified, setShowVerified] = useState(false);
@@ -55,6 +56,20 @@ export default function ExpertProfileScreen() {
   }, [viewableExpertId, viewerIsOwner]);
 
   if (isLoading && !expert) return <LoadingView label="Loading expert…" />;
+  if (isError && !expert) {
+    return (
+      <Screen>
+        <View style={{ flex: 1, justifyContent: 'center', gap: spacing.lg }}>
+          <EmptyState
+            title="We couldn't load this page"
+            description="Check your connection and try again."
+            icon="wifi-off"
+          />
+          <Button title="Try again" variant="secondary" onPress={() => void refetch()} />
+        </View>
+      </Screen>
+    );
+  }
   // Unapproved experts are invisible to everyone but themselves (so an
   // applicant can still preview their own profile while under review).
   if (!expert || (expert.status !== 'approved' && user?.id !== expert.id)) {
@@ -343,7 +358,11 @@ export default function ExpertProfileScreen() {
           </View>
           <Button
             title="Sign up to book"
-            onPress={() => router.push({ pathname: '/(auth)/login', params: { mode: 'signup' } })}
+            onPress={() => {
+              // Come back to this person once the account exists.
+              rememberReturnPath(`/expert/${expert.id}`);
+              router.push({ pathname: '/(auth)/login', params: { mode: 'signup' } });
+            }}
           />
         </View>
       ) : (

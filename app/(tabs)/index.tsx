@@ -14,7 +14,7 @@ import { GuidedMatch } from '@/components/discover/GuidedMatch';
 import { RequestExpert } from '@/components/discover/RequestExpert';
 import { ExpertList } from '@/components/expert/ExpertList';
 import { Button } from '@/components/ui/Button';
-import { EmptyState } from '@/components/ui/EmptyState';
+
 import { Icon, type IconName } from '@/components/ui/Icon';
 import { Screen } from '@/components/ui/Screen';
 import { SectionHeader } from '@/components/ui/SectionHeader';
@@ -30,7 +30,7 @@ import { PHONE_SESSIONS_ENABLED } from '@/constants/featureFlags';
 import { industries } from '@/constants/industries';
 import { colors, radius, shadow, spacing, typography } from '@/constants/theme';
 import { useExperts, useMyExpertProfile } from '@/hooks/useExperts';
-import { availableWithin, sortExperts, type ExpertSort } from '@/lib/discover';
+import { availableWithin, isBookable, sortExperts, type ExpertSort } from '@/lib/discover';
 import { filterExpertsByQuery } from '@/services/api';
 
 const DISCOVER_CAPTION = PHONE_SESSIONS_ENABLED
@@ -75,11 +75,19 @@ export default function DiscoverScreen() {
 
   // The text search runs on the list already in memory. Putting the query in
   // the request reloaded the list on every keystroke and dropped the keyboard.
-  const { data: fetched, isLoading } = useExperts({
+  const {
+    data: fetchedAll,
+    isLoading,
+    isError,
+    refetch,
+  } = useExperts({
     industryId: filters.industryId,
     minRating: filters.minRating,
     maxSessionPriceCents: filters.maxSessionPriceCents,
   });
+  // Only people a customer can actually book. An approved expert who has not
+  // set hours or a price yet is left out until they have.
+  const fetched = useMemo(() => fetchedAll?.filter((e) => isBookable(e)), [fetchedAll]);
   const experts = useMemo(
     () =>
       fetched
@@ -90,7 +98,8 @@ export default function DiscoverScreen() {
 
   // Filter chips only for fields that actually have experts, so a long field
   // list never shows as a row of empty categories.
-  const { data: allExperts } = useExperts({});
+  const { data: everyApproved } = useExperts({});
+  const allExperts = useMemo(() => everyApproved?.filter((e) => isBookable(e)), [everyApproved]);
   const chipIndustries = industries.filter((i) =>
     (allExperts ?? []).some((e) => e.industryIds.includes(i.id)),
   );
@@ -151,16 +160,14 @@ export default function DiscoverScreen() {
         <View style={{ flex: 1, gap: spacing.md, paddingTop: spacing.lg }}>
           <SectionHeader level="page" title="Talk to a human" caption={DISCOVER_CAPTION} />
           {applyCard}
-          <EmptyState
-            title="No experts yet"
-            description="Be the first human on Palam. Your application takes about four minutes."
-            icon="users"
-          />
+          <RequestExpert />
         </View>
       ) : (
         <ExpertList
           experts={experts}
           isLoading={isLoading}
+          isError={isError}
+          onRetry={() => void refetch()}
           onPressExpert={openExpert}
           ListEmptyComponent={<RequestExpert searched={filters.query || undefined} />}
           ListHeaderComponent={

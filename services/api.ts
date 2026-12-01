@@ -127,6 +127,9 @@ type BookingRow = {
   reschedule_count?: number | null;
   previous_start_at?: string | null;
   attendance_outcome?: Booking['attendanceOutcome'];
+  stripe_application_fee_cents?: number | null;
+  payout_state?: string | null;
+  payout_released_at?: string | null;
   attendance_detail?: {
     togetherMinutes?: number;
     spans?: { customer?: [string, string][]; expert?: [string, string][] };
@@ -254,6 +257,9 @@ const mapBooking = (row: BookingRow): Booking => ({
   rescheduleCount: row.reschedule_count ?? 0,
   previousStartIso: row.previous_start_at ?? null,
   attendanceOutcome: row.attendance_outcome ?? null,
+  applicationFeeCents: row.stripe_application_fee_cents ?? null,
+  payoutState: row.payout_state ?? null,
+  payoutReleasedIso: row.payout_released_at ?? null,
   attendance: row.attendance_detail
     ? {
         togetherMinutes: row.attendance_detail.togetherMinutes ?? 0,

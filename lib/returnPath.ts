@@ -10,7 +10,7 @@ const KEY = 'palam.returnPath';
 const MAX_AGE_MS = 30 * 60_000;
 
 // Only screens it makes sense to come back to. Never an outside address.
-const ALLOWED = [/^\/booking\/[0-9a-f-]{36}(\?review=1)?$/i, /^\/book\/[0-9a-f-]{36}$/i, /^\/studio(\/[a-z-]+)?$/, /^\/bookings$/, /^\/profile-edit$/];
+const ALLOWED = [/^\/booking\/[0-9a-f-]{36}(\?review=1)?$/i, /^\/book\/[0-9a-f-]{36}$/i, /^\/expert\/[0-9a-f-]{36}$/i, /^\/studio(\/[a-z-]+)?$/, /^\/bookings$/, /^\/profile-edit$/];
 
 export const isReturnable = (path: string) => ALLOWED.some((pattern) => pattern.test(path));
 
@@ -25,6 +25,20 @@ export const rememberReturnPath = (path: string) => {
   } catch {
     /* private mode: memory only */
   }
+};
+
+// The remembered path, left in place. For a step that may be followed by
+// another (a new account is asked for a name before it lands anywhere).
+export const peekReturnPath = (): string | null => {
+  let value = memory;
+  try {
+    const raw = globalThis.localStorage?.getItem(KEY);
+    if (raw) value ??= JSON.parse(raw) as { path: string; at: number };
+  } catch {
+    /* nothing stored */
+  }
+  if (!value || Date.now() - value.at > MAX_AGE_MS || !isReturnable(value.path)) return null;
+  return value.path;
 };
 
 // Returns the remembered path once, then forgets it.

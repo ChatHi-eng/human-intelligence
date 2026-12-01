@@ -11,7 +11,7 @@
       "bundleIdentifier": "com.palamapp.palam",
       "supportsTablet": false,
       "infoPlist": {
-        "NSPhotoLibraryUsageDescription": "Palam uses your photo library so you can add a profile photo to your expert application.",
+        "NSPhotoLibraryUsageDescription": "Palam uses your photo library so you can add a profile photo.",
         "ITSAppUsesNonExemptEncryption": false
       }
     },
@@ -47,7 +47,22 @@
       ],
       "expo-secure-store",
       "expo-font",
-      "expo-localization"
+      "expo-localization",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Palam uses your photo library so you can add a profile photo.",
+          "cameraPermission": "Palam uses the camera only if you choose to take a new profile photo.",
+          "microphonePermission": "Palam does not record you. The microphone is only used if you choose to capture video with the camera."
+        }
+      ],
+      [
+        "expo-calendar",
+        {
+          "calendarPermission": "Palam adds the sessions you accept to your calendar.",
+          "remindersPermission": "Palam can add a reminder for a session you accept."
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

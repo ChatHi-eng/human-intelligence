@@ -31,6 +31,9 @@ export const Button = ({
     <Pressable
       onPress={onPress}
       disabled={visuallyDisabled}
+      accessibilityRole="button"
+      accessibilityLabel={title}
+      accessibilityState={{ disabled: Boolean(visuallyDisabled), busy: Boolean(loading) }}
       style={({ pressed }) => [
         styles.base,
         variantStyles[variant].container,

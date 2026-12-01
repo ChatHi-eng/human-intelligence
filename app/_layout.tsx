@@ -18,7 +18,7 @@ import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { LoadingView } from '@/components/ui/LoadingView';
 import { colors, fonts, spacing, typography } from '@/constants/theme';
 import { needsRealName } from '@/lib/names';
-import { rememberReturnPath, takeReturnPath } from '@/lib/returnPath';
+import { peekReturnPath, rememberReturnPath, takeReturnPath } from '@/lib/returnPath';
 import { saveMyTimezone } from '@/services/api';
 import { syncPush } from '@/services/push';
 import { useAuthStore } from '@/store/authStore';
@@ -193,6 +193,9 @@ function AuthGate({ children }: { children: React.ReactNode }) {
       if (segments[0] !== 'your-name') router.replace('/your-name');
     } else if (user && (inAuthGroup || segments[0] === 'your-name')) {
       router.replace((takeReturnPath() as Href | null) ?? '/(tabs)');
+    } else if (user && peekReturnPath()?.split('?')[0] === pathname) {
+      // Arrived where they were headed: nothing left to remember.
+      takeReturnPath();
     }
   }, [isHydrated, user, email, segments, pathname, review, router, configError]);
 

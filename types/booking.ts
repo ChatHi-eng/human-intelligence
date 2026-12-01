@@ -57,6 +57,11 @@ export type Booking = {
   // What the video call's own record says happened, once the session is
   // over. Null until then, and for sessions from before the record was kept.
   attendanceOutcome: AttendanceOutcome | null;
+  // Palam's fee on this booking, and where the expert's share stands:
+  // 'held' until 48 hours after the session, then 'released' to their bank.
+  applicationFeeCents: number | null;
+  payoutState: string | null;
+  payoutReleasedIso: string | null;
   attendance: BookingAttendance | null;
   createdAt: string;
 };
@@ -90,5 +95,9 @@ export type EarningsBucket = {
   endIso: string;
   grossCents: number;
   payoutCents: number;
+  // Of that: still waiting in the expert's Stripe balance, and already sent
+  // to their bank.
+  waitingCents: number;
+  paidOutCents: number;
   bookingCount: number;
 };

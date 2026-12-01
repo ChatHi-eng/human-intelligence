@@ -165,10 +165,11 @@ test('customer is guided to a few experts, and can ask when nobody matches', asy
   await guided.getByText('Law', { exact: false }).first().click();
   await expect(page.getByText('Which part of it?')).toBeVisible();
   await page.getByText('Severance', { exact: true }).click();
-  await expect(page.getByText('3 people to talk to')).toBeVisible();
+  // The third lawyer has set no hours, so cannot be booked: they are left
+  // out until they have, instead of being offered as a dead end.
+  await expect(page.getByText('2 people to talk to')).toBeVisible();
   await expect(page.getByText('Lists "Severance" as something to ask about')).toBeVisible();
-  // The lawyer with no open times is still offered, clearly marked, and last.
-  await expect(page.getByText('No open times right now')).toBeVisible();
+  await expect(page.getByText('No open times right now')).toHaveCount(0);
   await shot('home-guided-result');
   await page.getByText('Start over').click();
   await expect(page.getByText('Which part of it?')).toHaveCount(0);

@@ -76,6 +76,44 @@ serve(async (req) => {
     );
   }
 
+  // Money still being settled: a payout waiting to go to an expert, or a
+  // paid session from the last two days (refunds and payouts are decided in
+  // that time, from the booking's own record). Deleting now would erase the
+  // record they depend on, for this person or for the other one.
+  const settleSince = new Date(Date.now() - 48 * 60 * 60_000).toISOString();
+  const { data: unsettled, error: unsettledError } = await admin
+    .from('bookings')
+    .select('id')
+    .or(`customer_id.eq.${user.id},expert_profile_id.eq.${user.id}`)
+    .or(
+      `payout_state.in.(held,approved,on_hold,releasing),and(payment_status.eq.captured,end_at.gt.${settleSince})`,
+    )
+    .limit(1);
+  if (unsettledError) return json({ error: unsettledError.message }, 500);
+  if (unsettled && unsettled.length > 0) {
+    return json(
+      {
+        error:
+          'A recent session is still being settled. Payouts and refunds finish 48 hours after a session. Try again after that, or write to info@palamapp.com.',
+      },
+      409,
+    );
+  }
+
+  // Their uploaded files: profile photo, cover photo and resume.
+  for (const bucket of ['avatars', 'cover-images', 'resumes']) {
+    try {
+      const { data: files } = await admin.storage.from(bucket).list(user.id);
+      const paths = (files ?? []).map((f: { name: string }) => `${user.id}/${f.name}`);
+      if (paths.length > 0) {
+        const { error: removeError } = await admin.storage.from(bucket).remove(paths);
+        if (removeError) console.error('file removal failed', bucket, removeError.message);
+      }
+    } catch (err) {
+      console.error('file removal failed', bucket, err);
+    }
+  }
+
   const { error: deleteError } = await admin.auth.admin.deleteUser(user.id);
   if (deleteError) return json({ error: deleteError.message }, 500);
 

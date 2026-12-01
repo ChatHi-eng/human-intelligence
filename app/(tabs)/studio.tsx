@@ -64,7 +64,7 @@ export default function StudioScreen() {
         <View style={styles.statusWrap}>
           <EmptyState
             title="We couldn't approve your application"
-            description="Thanks for your interest in Palam. We weren't able to approve your application this time. If your situation changes, or you think we got it wrong, get in touch and we'll gladly take another look."
+            description="Thanks for your interest in Palam. We weren't able to approve your application this time. If your situation changes, or you think we got it wrong, write to info@palamapp.com and a person will take another look."
             icon="mail"
           />
         </View>
@@ -239,7 +239,7 @@ export default function StudioScreen() {
           <StatCard
             label="This week"
             value={weekly ? formatCurrency(weekly.payoutCents) : '—'}
-            caption="paid out"
+            caption="earned"
           />
         </View>
 
@@ -318,7 +318,7 @@ export default function StudioScreen() {
                 {monthly ? formatCurrency(monthly.payoutCents) : '—'}
               </Text>
               <Text style={styles.cardCaption}>
-                This month • {monthly?.bookingCount ?? 0} booking
+                Earned this month • {monthly?.bookingCount ?? 0} session
                 {(monthly?.bookingCount ?? 0) === 1 ? '' : 's'}
               </Text>
             </View>

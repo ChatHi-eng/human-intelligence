@@ -1,4 +1,5 @@
-import { useRouter } from 'expo-router';
+import { useRouter, type Href } from 'expo-router';
+import { takeReturnPath } from '@/lib/returnPath';
 import { useState } from 'react';
 import { StyleSheet, Text, TextInput, View } from 'react-native';
 import Toast from 'react-native-toast-message';
@@ -30,7 +31,7 @@ export default function YourNameScreen() {
     update(
       { displayName: fullName(first, last) },
       {
-        onSuccess: () => router.replace('/(tabs)'),
+        onSuccess: () => router.replace((takeReturnPath() as Href | null) ?? '/(tabs)'),
         onError: (err) =>
           Toast.show({
             type: 'error',

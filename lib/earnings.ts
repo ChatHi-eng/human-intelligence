@@ -1,10 +1,27 @@
 import { PLATFORM_FEE_PCT } from '@/constants/business';
-import type { Booking, EarningsBucket, PaymentStatus } from '@/types/booking';
+import type { Booking, EarningsBucket } from '@/types/booking';
 
-const EARNED_STATUSES: PaymentStatus[] = ['authorized', 'captured'];
+// What an expert has EARNED: sessions that have taken place and were paid
+// for. A card that is only on hold, a session still to come and a session
+// the expert missed are not earnings.
+//
+// Earned money is then either waiting (held in the expert's Stripe balance
+// until 48 hours after the session) or paid out (sent to their bank).
 
-const payoutOf = (grossCents: number) =>
-  Math.floor(grossCents * (1 - PLATFORM_FEE_PCT));
+// The expert's share of one booking: the price less Palam's fee. The fee
+// actually taken is on the booking; the percentage is the fallback for
+// bookings from before it was recorded.
+export const shareOf = (b: Pick<Booking, 'priceCents' | 'applicationFeeCents'>): number =>
+  b.applicationFeeCents !== null
+    ? b.priceCents - b.applicationFeeCents
+    : Math.floor(b.priceCents * (1 - PLATFORM_FEE_PCT));
+
+export const isEarned = (b: Booking, now: Date = new Date()): boolean =>
+  b.paymentStatus === 'captured' &&
+  b.attendanceOutcome !== 'expert_no_show' &&
+  new Date(b.slot.endIso).getTime() <= now.getTime();
+
+const WAITING = ['held', 'approved', 'releasing', 'on_hold'];
 
 const startOfDay = (d: Date) => {
   const copy = new Date(d);
@@ -12,23 +29,24 @@ const startOfDay = (d: Date) => {
   return copy;
 };
 
-export const computeEarningsBuckets = (bookings: Booking[]): EarningsBucket[] => {
-  const now = new Date();
+export const computeEarningsBuckets = (bookings: Booking[], now: Date = new Date()): EarningsBucket[] => {
   const today = startOfDay(now);
   const startOfWeek = new Date(today);
   startOfWeek.setDate(startOfWeek.getDate() - startOfWeek.getDay());
   const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
-  const earned = bookings.filter((b) => EARNED_STATUSES.includes(b.paymentStatus));
+  const earned = bookings.filter((b) => isEarned(b, now));
 
   const bucket = (label: string, since: Date): EarningsBucket => {
     const items = earned.filter((b) => new Date(b.slot.startIso) >= since);
-    const gross = items.reduce((sum, b) => sum + b.priceCents, 0);
+    const sum = (list: Booking[]) => list.reduce((total, b) => total + shareOf(b), 0);
     return {
       periodLabel: label,
       startIso: since.toISOString(),
       endIso: now.toISOString(),
-      grossCents: gross,
-      payoutCents: payoutOf(gross),
+      grossCents: items.reduce((total, b) => total + b.priceCents, 0),
+      payoutCents: sum(items),
+      waitingCents: sum(items.filter((b) => WAITING.includes(b.payoutState ?? ''))),
+      paidOutCents: sum(items.filter((b) => b.payoutState === 'released')),
       bookingCount: items.length,
     };
   };
@@ -40,17 +58,19 @@ export const computeEarningsBuckets = (bookings: Booking[]): EarningsBucket[] =>
   ];
 };
 
-export const computeDailyEarningsSeries = (bookings: Booking[], days: number): number[] => {
-  const today = startOfDay(new Date()).getTime();
+// What was earned on each of the last `days` days, in dollars-and-cents
+// units of one cent, oldest first.
+export const computeDailyEarningsSeries = (bookings: Booking[], days: number, now: Date = new Date()): number[] => {
+  const today = startOfDay(now).getTime();
   const result = new Array(days).fill(0) as number[];
   bookings
-    .filter((b) => EARNED_STATUSES.includes(b.paymentStatus))
+    .filter((b) => isEarned(b, now))
     .forEach((b) => {
       const day = startOfDay(new Date(b.slot.startIso)).getTime();
       const daysAgo = Math.floor((today - day) / 86_400_000);
       if (daysAgo >= 0 && daysAgo < days) {
         const idx = days - 1 - daysAgo;
-        result[idx] = (result[idx] ?? 0) + b.priceCents;
+        result[idx] = (result[idx] ?? 0) + shareOf(b);
       }
     });
   return result;

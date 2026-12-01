@@ -17,6 +17,7 @@ export default function ExpertEarningsScreen() {
   const router = useRouter();
   const { data: buckets, isLoading } = useEarningsBuckets();
   const { data: daily } = useDailyEarningsSeries();
+  const month = buckets?.find((b) => b.periodLabel === 'This month');
 
   if (isLoading && !buckets) return <LoadingView label="Loading earnings…" />;
 
@@ -30,14 +31,14 @@ export default function ExpertEarningsScreen() {
   return (
     <Screen>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scroll}>
-        <SectionHeader level="page" title="Earnings" caption="What you earned today, this week and this month." />
+        <SectionHeader level="page" title="Earnings" caption="What you earned from sessions that have taken place." />
         <View style={styles.row}>
           {buckets?.map((b) => (
             <Card key={b.periodLabel} style={{ flex: 1 }}>
               <Text style={styles.label}>{b.periodLabel}</Text>
               <Text style={styles.value}>{formatCurrency(b.payoutCents)}</Text>
               <Text style={styles.meta}>
-                {b.bookingCount} booking{b.bookingCount === 1 ? '' : 's'}
+                {b.bookingCount} session{b.bookingCount === 1 ? '' : 's'}
               </Text>
             </Card>
           ))}
@@ -60,6 +61,18 @@ export default function ExpertEarningsScreen() {
         </Card>
         <Card style={{ marginTop: spacing.lg }}>
           <Text style={styles.cardTitle}>Payouts</Text>
+          {month ? (
+            <View style={styles.payoutRows}>
+              <View style={styles.payoutRow}>
+                <Text style={styles.cardBody}>Waiting to be paid out</Text>
+                <Text style={styles.payoutValue}>{formatCurrency(month.waitingCents)}</Text>
+              </View>
+              <View style={styles.payoutRow}>
+                <Text style={styles.cardBody}>Paid out this month</Text>
+                <Text style={styles.payoutValue}>{formatCurrency(month.paidOutCents)}</Text>
+              </View>
+            </View>
+          ) : null}
           <Text style={styles.cardBody}>
             You are paid {config.payoutHoldHours} hours after each session. The money waits in
             your Stripe balance until then, and Stripe sends it to your bank, which usually
@@ -86,4 +99,14 @@ const styles = StyleSheet.create({
   meta: { ...typography.caption, color: colors.textMuted, marginTop: 2 },
   cardTitle: { ...typography.bodyStrong, color: colors.textPrimary, marginBottom: spacing.sm },
   cardBody: { ...typography.body, color: colors.textSecondary },
+  payoutRows: { marginVertical: spacing.md, borderTopWidth: 1, borderColor: colors.border },
+  payoutRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingVertical: spacing.sm,
+    borderBottomWidth: 1,
+    borderColor: colors.border,
+  },
+  payoutValue: { ...typography.bodyStrong, color: colors.textPrimary },
 });

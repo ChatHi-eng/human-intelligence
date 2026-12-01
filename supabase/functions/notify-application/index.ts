@@ -136,7 +136,11 @@ serve(async (req) => {
     payload.type === 'UPDATE' &&
     record.status === 'approved' &&
     payload.old_record?.status !== 'approved';
-  if (!newApplication && !justApproved) {
+  const justRejected =
+    payload.type === 'UPDATE' &&
+    record.status === 'rejected' &&
+    payload.old_record?.status !== 'rejected';
+  if (!newApplication && !justApproved && !justRejected) {
     return json({ ok: true, skipped: true });
   }
 
@@ -212,6 +216,20 @@ serve(async (req) => {
         '<p>Open the app and head to <strong>Studio</strong> to set your weekly availability and connect payouts. Once that’s done, your profile is live.</p>',
         '<p>Welcome aboard,<br>Palam</p>',
       ].join('\n'),
+    });
+  }
+
+  if (justRejected && applicantEmail) {
+    await sendEmail(resendKey, {
+      from: palamSender,
+      to: applicantEmail,
+      subject: 'About your Palam application',
+      html: [
+        '<p>Hi,</p>',
+        '<p>Thank you for applying to be an expert on Palam. A person on our team read your application, and we are not able to approve it this time.</p>',
+        '<p>If you think we missed something, or your situation changes, write to <a href="mailto:info@palamapp.com">info@palamapp.com</a> and a person will take another look.</p>',
+        '<p>Thanks again for your interest,<br>Palam</p>',
+      ].join(''),
     });
   }
 

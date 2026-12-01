@@ -43,6 +43,25 @@ export const nextOpening = (expert: Expert, now: Date = new Date()): string | nu
   return slots[0]?.startIso ?? null;
 };
 
+// Can a customer book this person at all right now: a paid session or a
+// free intro call, at some open time? Someone approved who has not yet set
+// hours or a price cannot, and showing them on Discover only leads to a dead
+// end. They are still reachable by their own link.
+export const isBookable = (expert: Expert, now: Date = new Date()): boolean => {
+  if (expert.paused) return false;
+  if (nextOpening(expert, now)) return true;
+  if (!expert.introEnabled) return false;
+  const intro = generateSlots(introWindows(expert), expert.availabilityDates.filter((d) => d.blocked), [], {
+    slotMinutes: 15,
+    timeZone: expert.timezone,
+    bufferMinutes: expert.bufferMinutes,
+    minNoticeMinutes: noticeMinutesFor(expert),
+    daysAhead: BOOKING_WINDOW_DAYS,
+    now,
+  });
+  return intro.length > 0;
+};
+
 /** "Next: today", "Next: tomorrow", "Next: Tue, in 3 days". */
 export const openingLabel = (openingIso: string, now: Date = new Date()): string => {
   const opening = new Date(openingIso);

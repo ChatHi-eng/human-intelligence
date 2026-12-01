@@ -1,4 +1,5 @@
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter, type Href } from 'expo-router';
+import { peekReturnPath } from '@/lib/returnPath';
 import { useState } from 'react';
 import { StyleSheet, Text, TextInput, View } from 'react-native';
 import Toast from 'react-native-toast-message';
@@ -80,7 +81,9 @@ export default function LoginScreen() {
       // top of it and chooses when to start (decided 2026-11-20: an account
       // is not an application, so signing up no longer drops people into
       // step 1 of the form).
-      router.replace('/(tabs)');
+      // Unless they were on their way somewhere (an expert's page, a booking
+      // from an email): then that is where they go.
+      router.replace((peekReturnPath() as Href | null) ?? '/(tabs)');
     } catch (err) {
       Toast.show({
         type: 'error',
