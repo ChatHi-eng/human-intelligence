@@ -64,7 +64,14 @@ const storageKey = () =>
 // customer's confirmed session relative to now.
 const stubBackend = async (
   page: Page | BrowserContext,
-  opts: { startsInMinutes: number; roomUrl?: string | null; extra?: Record<string, unknown> },
+  opts: {
+    startsInMinutes: number;
+    roomUrl?: string | null;
+    extra?: Record<string, unknown>;
+    // Answer the experts list with this many people who can be booked (open
+    // every day, 9 to 5 UTC) instead of the one sample expert with no hours.
+    bookableExperts?: number;
+  },
 ) => {
   const start = Date.now() + opts.startsInMinutes * 60_000;
   const booking = {
@@ -145,6 +152,27 @@ const stubBackend = async (
   await page.route('**/rest/v1/expert_profiles*', (route) => {
     const mine = route.request().url().includes(`profile_id=eq.${ME}`);
     if (mine) return json(route, wantsObject(route) ? null : []);
+    if (opts.bookableExperts && !wantsObject(route)) {
+      return json(
+        route,
+        Array.from({ length: opts.bookableExperts }, (_, i) => {
+          const id = `00000000-0000-4000-8000-0000000e1${String(i + 1).padStart(3, '0')}`;
+          return {
+            ...expertRow,
+            profile_id: id,
+            profiles: { ...expertRow.profiles, id, display_name: `Expert ${i + 1}` },
+            availability_windows: [0, 1, 2, 3, 4, 5, 6].map((weekday) => ({
+              id: `${id}-w${weekday}`,
+              expert_profile_id: id,
+              weekday,
+              start_minute: 540,
+              end_minute: 1020,
+              kind: 'session',
+            })),
+          };
+        }),
+      );
+    }
     return json(route, wantsObject(route) ? expertRow : [expertRow]);
   });
   await page.route('**/functions/v1/push', (route) => json(route, { publicKey: 'BFake' }));
@@ -461,19 +489,37 @@ test('blocked people are listed under You, and can be unblocked', async ({ page 
   expect(removed.some((u) => u.includes(`blocked_id=eq.${EXPERT}`))).toBe(true);
 });
 
-test('a visitor can look at the experts list without an account', async ({ page }) => {
+// The list of experts for visitors is kept back until enough of them can be
+// booked (BROWSE_MIN_EXPERTS, owner's call 2026-12-04).
+
+test('with few experts, a visitor is not offered the experts list', async ({ page }) => {
   test.setTimeout(120_000);
   test.skip(!readEnv()?.EXPO_PUBLIC_SUPABASE_URL, 'No .env — app boots to the Setup screen');
+  // One sample expert, with no hours set.
   await stubBackend(page, { startsInMinutes: 60 });
 
-  // From the front door.
+  await page.goto('/welcome');
+  await expect(page.getByText('Create account to book', { exact: true })).toBeVisible({
+    timeout: 90_000,
+  });
+  await expect(page.getByText('See who you could talk to first')).toHaveCount(0);
+
+  // The address itself leads back to the front door.
+  await page.goto('/experts');
+  await expect(page).toHaveURL(/\/welcome$/, { timeout: 90_000 });
+  await expect(page.getByText('Who you could talk to')).toHaveCount(0);
+});
+
+test('with twelve bookable experts, a visitor can browse them without an account', async ({ page }) => {
+  test.setTimeout(120_000);
+  test.skip(!readEnv()?.EXPO_PUBLIC_SUPABASE_URL, 'No .env — app boots to the Setup screen');
+  await stubBackend(page, { startsInMinutes: 60, bookableExperts: 12 });
+
   await page.goto('/welcome');
   await page.getByText('See who you could talk to first', { exact: true }).click({ timeout: 90_000 });
   await expect(page).toHaveURL(/\/experts$/);
   await expect(page.getByText('Who you could talk to', { exact: true })).toBeVisible();
-  // The sample expert has set no hours, so nobody can be booked yet: the page
-  // says so plainly instead of sending the visitor back to sign in.
-  await expect(page.getByText('Experts are joining now')).toBeVisible();
+  await expect(page.getByText('Expert 1', { exact: true })).toBeVisible();
   // (The welcome screen behind it has a button with the same words.)
   await expect(page.getByText('Create account to book', { exact: true }).last()).toBeVisible();
 });

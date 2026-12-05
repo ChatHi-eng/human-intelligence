@@ -48,6 +48,13 @@ export const PLATFORM_FEE_DISPLAY_PCT = Math.round(PLATFORM_FEE_PCT * 100);
 // as odd (owner's call, 2026-11-21), so below this number it shows none.
 export const WELCOME_FACES_MIN_EXPERTS = 12;
 
+// The list of experts that visitors can browse without an account (/experts),
+// and its link on the welcome screen, only appear once this many experts can
+// actually be booked. With fewer, a list of one or two undersells Palam more
+// than asking for an account does (owner's call, 2026-12-04). Each expert's
+// own profile link stays open to visitors either way.
+export const BROWSE_MIN_EXPERTS = 12;
+
 // An expert can list this many fields. Enough for someone with a real
 // range, few enough that a profile still says what they are for.
 export const MAX_EXPERT_FIELDS = 3;

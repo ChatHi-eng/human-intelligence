@@ -5,6 +5,7 @@ import {
   MIN_BOOKING_NOTICE_MINUTES,
   MIN_REVIEWS_FOR_RATING,
 } from '@/constants/business';
+import { BROWSE_MIN_EXPERTS } from '@/constants/business';
 import { industryDisplay } from '@/constants/industries';
 import { generateSlots } from '@/lib/slots';
 import type { Expert } from '@/types/user';
@@ -61,6 +62,11 @@ export const isBookable = (expert: Expert, now: Date = new Date()): boolean => {
   });
   return intro.length > 0;
 };
+
+// Are there enough bookable experts to show visitors the list (/experts)?
+// See BROWSE_MIN_EXPERTS for why a short list is kept back.
+export const canBrowseExperts = (experts: Expert[] | undefined, now: Date = new Date()): boolean =>
+  (experts ?? []).filter((e) => isBookable(e, now)).length >= BROWSE_MIN_EXPERTS;
 
 /** "Next: today", "Next: tomorrow", "Next: Tue, in 3 days". */
 export const openingLabel = (openingIso: string, now: Date = new Date()): string => {

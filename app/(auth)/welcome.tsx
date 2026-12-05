@@ -12,6 +12,8 @@ import {
 import { Icon } from '@/components/ui/Icon';
 import { Screen } from '@/components/ui/Screen';
 import { colors, fonts, hardShadow, hardShadowPressed, spacing, typography } from '@/constants/theme';
+import { useExperts } from '@/hooks/useExperts';
+import { canBrowseExperts } from '@/lib/discover';
 
 // The front door for anyone who is not signed in, after the slop.ooo concept
 // (November 2026): a headline that says exactly what Palam is, one green
@@ -23,6 +25,10 @@ import { colors, fonts, hardShadow, hardShadowPressed, spacing, typography } fro
 //
 // On a wide window the headline and the board sit side by side; on a phone
 // they stack.
+//
+// Once enough experts can be booked, a link to the list of them appears
+// under the sign-in line. Until then there is no way to browse without an
+// account (owner's call, 2026-12-04).
 
 // The kind of thing people bring to a session, one from each corner of the
 // fields named further down.
@@ -51,6 +57,8 @@ export default function WelcomeScreen() {
   const wide = width >= WIDE;
   const scroller = useRef<ScrollView>(null);
   const sections = useRef<{ advice: number; experts: number }>({ advice: 0, experts: 0 });
+  const { data: listed } = useExperts({});
+  const canBrowse = canBrowseExperts(listed);
 
   const signUp = () => router.push({ pathname: '/(auth)/login', params: { mode: 'signup' } });
   const signIn = () => router.push({ pathname: '/(auth)/login', params: { mode: 'signin' } });
@@ -111,9 +119,11 @@ export default function WelcomeScreen() {
                 <Text style={styles.signinLink}>Sign in</Text>
               </Pressable>
             </View>
-            <Pressable accessibilityRole="link" onPress={() => router.push('/experts')}>
-              <Text style={styles.browseLink}>See who you could talk to first</Text>
-            </Pressable>
+            {canBrowse ? (
+              <Pressable accessibilityRole="link" onPress={() => router.push('/experts')}>
+                <Text style={styles.browseLink}>See who you could talk to first</Text>
+              </Pressable>
+            ) : null}
           </View>
 
           <View style={wide && styles.column}>

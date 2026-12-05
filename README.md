@@ -475,7 +475,7 @@ delete from public.reviews where id = '<review id>';
 
 ## Other things worth knowing (December 2026)
 
-- **Visitors can browse.** `/experts` lists bookable experts without an account, linked from the welcome screen.
+- **Visitors can browse, once there are enough experts.** `/experts` lists bookable experts without an account. The page and its link on the welcome screen only appear once 12 experts can be booked (`BROWSE_MIN_EXPERTS` in `constants/business.ts`); below that the page sends people to the welcome screen. Each expert's own profile link is open to visitors either way.
 - **Discover lists only people who can be booked** (`isBookable` in `lib/discover.ts`): an approved expert with no hours or no price is left out until they have both. Their own link still works.
 - **Signing in returns you** to the expert or booking you were headed for (`lib/returnPath.ts`).
 - **Earnings** count sessions that have taken place and were paid for (`lib/earnings.ts`), and show what is waiting to be paid out and what has been.
